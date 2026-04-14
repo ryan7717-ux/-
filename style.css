@@ -1,0 +1,233 @@
+:root {
+    --paper: #f8f5f0;
+    --blood: #8e2525;
+    --gold: #b58d4a;
+    --ink: #2c2c2c;
+    --radius: 20px;
+    
+    /* 核心高斯模糊参数 */
+    --glass-bg: rgba(255, 255, 255, 0.75); 
+    --glass-blur: blur(15px) saturate(160%); 
+    
+    /* 按钮/高亮状态的玻璃质感 */
+    --btn-glass-bg: rgba(44, 44, 44, 0.7); 
+    --blood-glass-bg: rgba(142, 37, 37, 0.75); 
+    
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+}
+
+body {
+    background: #e6e1d6; 
+    margin: 0;
+    height: 100dvh;
+    display: flex;
+    justify-content: center;
+    font-family: "LXGW WenKai", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    background: url('https://www.transparenttextures.com/patterns/paper-fibers.png'), var(--paper);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 100px rgba(0,0,0,0.1);
+}
+
+/* --- 统一高斯模糊逻辑 (强制覆盖所有卡片背景) --- */
+/* 包含：免责声明卡片、首页任命卡片、关于页卡片、HUD状态栏、剧情卡片、结局卡片 */
+.notice-card, 
+.setup-card, 
+#about-page .glass-panel, 
+#hud.glass-panel, 
+#story-content.glass-panel, 
+#ending .glass-panel {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: var(--card-shadow) !important;
+    /* 确保不改变原有尺寸 */
+    box-sizing: border-box; 
+}
+
+/* --- 弹窗层级 --- */
+#notice-overlay, #about-page {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3) !important; /* 稍微调浅，增强模糊通透感 */
+    transition: opacity 0.4s ease;
+}
+
+/* 免责 & 关于卡片尺寸锁定 */
+.notice-card, #about-page .glass-panel {
+    width: 88% !important; 
+    max-width: 400px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 25px !important; /* 锁定 padding 解决错版 */
+    border-radius: var(--radius);
+}
+
+#about-page {
+    display: none; 
+    opacity: 0;
+}
+
+/* --- 首页任命卡片 --- */
+#cover {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.setup-card {
+    width: 88% !important; 
+    max-width: 420px;
+    padding: 40px 25px !important;
+    text-align: center;
+    border-radius: var(--radius);
+}
+
+.input-group { margin-bottom: 20px; text-align: left; }
+.input-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: bold;
+    padding-left: 4px;
+}
+
+.glass-input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.1);
+    background: rgba(255, 255, 255, 0.5); /* 输入框也透明化 */
+    box-sizing: border-box;
+    font-size: 16px;
+    outline: none;
+}
+
+/* --- HUD 状态栏 --- */
+#hud {
+    margin: 15px !important;
+    z-index: 50;
+    transition: opacity 0.5s ease;
+}
+
+.hud-row b { color: var(--ink); margin-left: 4px; }
+.s-item { display: flex; align-items: center; gap: 3px; }
+
+/* --- 游戏主舞台 --- */
+#stage {
+    flex: 1;
+    margin: 0 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.5s ease;
+}
+
+#story-content {
+    margin-bottom: 15px !important;
+    line-height: 1.8;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 25px !important;
+    border-radius: var(--radius);
+}
+
+/* --- 选项按钮 --- */
+.opt-btn {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,0,0,0.06);
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    background: rgba(255,255,255,0.7) !important;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    transition: all 0.2s;
+    text-align: left;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.opt-btn:active { transform: scale(0.97); background: #eee; }
+
+.opt-btn.primary {
+    background: var(--blood) !important;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    border: none;
+    backdrop-filter: none; /* 实色按钮不建议模糊，否则文字难看 */
+}
+
+.opt-btn.secondary {
+    background: var(--ink) !important;
+    color: white;
+    text-align: center;
+    backdrop-filter: none;
+}
+
+/* --- 结局 --- */
+#ending {
+    position: absolute;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(230, 225, 214, 0.6) !important; /* 结局遮罩 */
+    backdrop-filter: blur(10px);
+    transition: opacity 0.8s ease;
+}
+
+/* --- 通用组件 --- */
+.scroll-box {
+    flex: 1;
+    overflow-y: auto;
+    margin: 10px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #555;
+    text-align: left;
+}
+
+.scroll-box::-webkit-scrollbar { width: 3px; }
+.scroll-box::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+/* 修正日期标签等样式 */
+.date-tag {
+    display: inline-block;
+    background: var(--gold);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.highlight {
+    color: var(--blood);
+    font-weight: bold;
+    border-bottom: 1px dashed var(--blood);
+}
+
